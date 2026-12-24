@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
+<title>IFAB Laws of the Game — OPWA Quiz</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111827;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #10b981;
+    --accent-hover: #059669;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+  }
+  [data-theme="light"] {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --card: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 16px; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; border-radius: 10px; background: var(--accent);
+    color: #052e16; font-weight: 800; margin-right: 10px;
+  }
+  .title-row { display: flex; align-items: center; }
+  h1 { margin: 0; font-size: 1.15rem; }
+  .sub { font-size: 0.85rem; color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    cursor: pointer; border: 1px solid var(--border); background: var(--card);
+    color: var(--text); border-radius: 10px; padding: 8px 14px; font-weight: 600;
+  }
+  button.primary { background: var(--accent); color: #052e16; border-color: transparent; }
+  button.primary:hover { background: var(--accent-hover); }
+  button.active { outline: 2px solid var(--accent); }
+  .tabs { display: flex; gap: 8px; margin: 16px 0; flex-wrap: wrap; }
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px;
+  }
+  .stat {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+  }
+  .stat .k { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat .v { font-size: 1.5rem; font-weight: 800; margin-top: 4px; }
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px;
+  }
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .mode-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  }
+  .laws-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;
+  }
+  .law-btn { text-align: left; padding: 12px; background: var(--card); }
+  .law-num { font-size: 0.72rem; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+  .option {
+    display: block; width: 100%; text-align: left; margin-bottom: 10px; padding: 12px 14px;
+  }
+  .option.correct { border-color: var(--accent); background: rgba(16, 185, 129, 0.16); }
+  .option.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.16); }
+  .feedback { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-row">
+      <div class="badge">17</div>
+      <div>
+        <h1>IFAB Laws of the Game — OPWA Quiz</h1>
+        <div class="sub">Laws 1–17 · 2026/27 study bank · Local progress saved</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="blitzBtn" type="button">Timed Blitz: Off</button>
+      <button id="themeBtn" type="button">Light Mode</button>
+      <button id="resetBtn" type="button">Reset Stats</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-view="hub" type="button">Quiz Hub</button>
+    <button class="tab" data-view="quiz" type="button">Active Quiz</button>
+    <button class="tab" data-view="ref" type="button">Law Reference</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="k">Total Answered</div><div class="v" id="sAnswered">0</div></div>
+    <div class="stat"><div class="k">Overall Accuracy</div><div class="v" id="sAccuracy">0%</div></div>
+    <div class="stat"><div class="k">Best Streak</div><div class="v" id="sStreak">0</div></div>
+    <div class="stat"><div class="k">Bookmarked</div><div class="v" id="sBookmarked">0</div></div>
+  </div>
+
+  <section id="view-hub" class="panel">
+    <h2 style="margin-top:0">Select Study Mode</h2>
+    <div class="modes" style="margin-bottom:20px">
+      <div class="mode-card">
+        <div><strong>Mixed Exam</strong><div class="sub">Balanced questions across all 17 Laws.</div></div>
+        <button class="primary" type="button" onclick="startQuiz('mixed')">Start Mixed Exam</button>
+      </div>
+      <div class="mode-card">
+        <div><strong>Full Marathon</strong><div class="sub">Every question in the bank in shuffled order.</div></div>
+        <button class="primary" type="button" onclick="startQuiz('marathon')">Start Marathon</button>
+      </div>
+      <div class="mode-card">
+        <div><strong>Weak-Spot Review</strong><div class="sub">Targets Laws or items you missed previously.</div></div>
+        <button type="button" onclick="startQuiz('weak')">Practice Weak Spots</button>
+      </div>
+    </div>
+    <h3>Law-by-Law Practice (Laws 1–17)</h3>
+    <div id="lawsGrid" class="laws-grid"></div>
+  </section>
+
+  <section id="view-quiz" class="panel hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <div id="qMeta" class="sub">Question 1</div>
+      <div style="display:flex;gap:8px">
+        <span id="qTimer" class="sub"></span>
+        <button id="bookmarkBtn" type="button">Bookmark</button>
+      </div>
+    </div>
+    <h2 id="qText" style="margin-top:0"></h2>
+    <div id="qOptions"></div>
+    <div id="qFeedback" class="feedback hidden"></div>
+    <div style="margin-top:14px;display:flex;gap:8px">
+      <button id="nextBtn" class="primary hidden" type="button">Next Question</button>
+      <button type="button" onclick="switchView('hub')">Back to Hub</button>
+    </div>
+  </section>
+
+  <section id="view-ref" class="panel hidden">
+    <h2 style="margin-top:0">IFAB 17 Laws Quick Reference</h2>
+    <div id="refList"></div>
+  </section>
+</div>
+
+<script>
+const LAWS = [
+  "The Field of Play","The Ball","The Players","The Players' Equipment","The Referee",
+  "The Other Match Officials","The Duration of the Match","The Start and Restart of Play",
+  "The Ball In and Out of Play","Determining the Outcome of a Match","Offside",
+  "Fouls and Misconduct","Free Kicks","The Penalty Kick","The Throw-In","The Goal Kick",
+  "The Corner Kick"
+];
+
+const BANK = [
+  {law:1,q:"What is the standard shape of the goalposts and crossbar?",opts:["Circular","Square","Elliptical","Octagonal"],ans:0,exp:"Law 1 specifies goalposts and crossbars must be circular in cross-section."},
+  {law:2,q:"Which replacement is required if a ball becomes defective during play?",opts:["Dropped ball at the spot where it became defective","Indirect free kick","Retake the last restart","Throw-in"],ans:0,exp:"Law 2: play stops and restarts with a dropped ball where the ball became defective."},
+  {law:3,q:"What is the maximum number of substitutes allowed in standard senior competitions unless rules state otherwise?",opts:["3","5","7","Unlimited"],ans:1,exp:"Law 3 reflects competition rules allowing up to five substitutes in many competitions."},
+  {law:4,q:"What is mandatory for all players' equipment under Law 4?",opts:["Shin guards covered by socks","Gloves","Headbands","GPS vests"],ans:0,exp:"Law 4 requires shin guards to be completely covered by stockings/socks."},
+  {law:5,q:"When does the referee's jurisdiction over offences begin?",opts:["Kick-off","Entering the field of play for pre-match inspection","First whistle","Half-time"],ans:1,exp:"Law 5: the referee's authority starts on entering the field of play for pre-match inspection."},
+  {law:6,q:"What is the primary duty of an assistant referee regarding offside?",opts:["Signal when a player is in an offside position and penalised","Award penalties","Time stoppage","Record cards"],ans:0,exp:"Law 6: assistant referees signal offside offences and boundary crossings."},
+  {law:7,q:"How many equal halves make up a match under Law 7?",opts:["Two halves of 45 minutes","Three halves of 30 minutes","Four quarters","Two halves of 40 minutes"],ans:0,exp:"Law 7 specifies two equal halves of 45 minutes unless agreed otherwise."},
+  {law:8,q:"At a dropped ball inside the penalty area, to whom is the ball dropped?",opts:["The defending goalkeeper","The nearest attacker","The captain","Any player"],ans:0,exp:"Law 8: if play stops inside the penalty area, the ball is dropped to the defending goalkeeper."},
+  {law:9,q:"When is the ball completely out of play?",opts:["When it wholly crosses the goal line or touchline on the ground or in the air","When it hits the referee","When it touches the corner flag","When it stops rolling"],ans:0,exp:"Law 9: the ball must wholly cross the boundary line on the ground or in the air."},
+  {law:10,q:"In kicks from the penalty mark, who takes the kicks?",opts:["Players on the field at the end of the match (excluding excluded players)","Any squad member including substitutes","Only defenders","Goalkeepers only"],ans:0,exp:"Law 10: eligible players are those on or temporarily off the field at the end of the match."},
+  {law:11,q:"Can a player be penalised for being in an offside position at the moment of a goal kick?",opts:["No","Yes","Only in extra time","Only if inside the penalty area"],ans:0,exp:"Law 11: there is no offside offence directly from a goal kick, corner kick, or throw-in."},
+  {law:12,q:"Which offence results in a direct free kick?",opts:["Careless tripping of an opponent","Offside","Playing in a dangerous manner without contact","Goalkeeper holding the ball too long"],ans:0,exp:"Law 12: careless, reckless, or excessive force challenges are direct free kick offences."},
+  {law:13,q:"Can a goal be scored directly against the opposing team from an indirect free kick?",opts:["No","Yes","Only from inside the penalty area","Only on a deflected shot"],ans:0,exp:"Law 13: a goal counts only if the ball subsequently touches another player before entering the goal."},
+  {law:14,q:"Where must the ball be placed for a penalty kick?",opts:["On the penalty mark","Anywhere on the penalty arc","On the six-yard line","At the edge of the box"],ans:0,exp:"Law 14: the ball must be stationary on the penalty mark."},
+  {law:15,q:"Can a goal be scored directly from a throw-in?",opts:["No","Yes","Only if it bounces","Only in stoppage time"],ans:0,exp:"Law 15: a goal cannot be scored directly from a throw-in."},
+  {law:16,q:"Where are opponents required to be when a goal kick is taken?",opts:["Outside the penalty area until the ball is in play","On the halfway line","Inside the penalty area","Behind the goal line"],ans:0,exp:"Law 16: opponents must remain outside the penalty area until the ball is in play."},
+  {law:17,q:"Can a goal be scored directly from a corner kick?",opts:["Yes, against the opposing team","No","Only via crossbar","Only by indirect signal"],ans:0,exp:"Law 17: a goal may be scored directly from a corner kick against the opponents."}
+];
+
+const STORAGE_KEY = "ifab_opwa_stats_v1";
+const defaultState = () => ({
+  answered: 0, correct: 0, streak: 0, bestStreak: 0,
+  bookmarks: [], lawStats: {}, blitz: false, theme: "dark"
+});
+let state = loadState();
+let queue = [], idx = 0, locked = false, timerId = null, timeLeft = 25;
+
+function loadState() {
+  try { return { ...defaultState(), ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") }; }
+  catch { return defaultState(); }
+}
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderStats(); }
+
+function renderStats() {
+  document.getElementById("sAnswered").textContent = state.answered;
+  const acc = state.answered ? Math.round((state.correct / state.answered) * 100) : 0;
+  document.getElementById("sAccuracy").textContent = acc + "%";
+  document.getElementById("sStreak").textContent = state.bestStreak;
+  document.getElementById("sBookmarked").textContent = state.bookmarks.length;
+  document.getElementById("blitzBtn").textContent = "Timed Blitz: " + (state.blitz ? "On" : "Off");
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.getElementById("themeBtn").textContent = state.theme === "dark" ? "Light Mode" : "Dark Mode";
+}
+
+function renderHub() {
+  const grid = document.getElementById("lawsGrid");
+  grid.innerHTML = "";
+  LAWS.forEach((name, i) => {
+    const law = i + 1;
+    const ls = state.lawStats[law] || { a: 0, c: 0 };
+    const acc = ls.a ? Math.round((ls.c / ls.a) * 100) + "%" : "New";
+    const btn = document.createElement("button");
+    btn.className = "law-btn";
+    btn.type = "button";
+    btn.innerHTML = `<div class="law-num">Law ${law}</div><div><strong>${name}</strong></div><div class="sub">Accuracy: ${acc}</div>`;
+    btn.onclick = () => startQuiz("law", law);
+    grid.appendChild(btn);
+  });
+
+  const ref = document.getElementById("refList");
+  ref.innerHTML = LAWS.map((name, i) => `<p><strong>Law ${i + 1}:</strong> ${name}</p>`).join("");
+}
+
+function shuffle(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function startQuiz(mode, lawNum = null) {
+  if (mode === "law") queue = BANK.filter(q => q.law === lawNum);
+  else if (mode === "marathon") queue = shuffle(BANK);
+  else if (mode === "weak") {
+    const weak = BANK.filter(q => {
+      const ls = state.lawStats[q.law];
+      return !ls || ls.c < ls.a;
+    });
+    queue = shuffle(weak.length ? weak : BANK);
+  } else queue = shuffle(BANK);
+  idx = 0;
+  switchView("quiz");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  clearInterval(timerId);
+  locked = false;
+  const item = queue[idx];
+  if (!item) {
+    document.getElementById("qMeta").textContent = "Session Complete";
+    document.getElementById("qText").textContent = "You finished this quiz set.";
+    document.getElementById("qOptions").innerHTML = "";
+    document.getElementById("qFeedback").classList.add("hidden");
+    document.getElementById("nextBtn").classList.add("hidden");
+    return;
+  }
+  document.getElementById("qMeta").textContent = `Law ${item.law} · Question ${idx + 1} of ${queue.length}`;
+  document.getElementById("qText").textContent = item.q;
+  document.getElementById("qFeedback").classList.add("hidden");
+  document.getElementById("nextBtn").classList.add("hidden");
+
+  const key = `${item.law}:${item.q}`;
+  const bmBtn = document.getElementById("bookmarkBtn");
+  bmBtn.textContent = state.bookmarks.includes(key) ? "Bookmarked" : "Bookmark";
+  bmBtn.onclick = () => {
+    if (state.bookmarks.includes(key)) state.bookmarks = state.bookmarks.filter(x => x !== key);
+    else state.bookmarks.push(key);
+    saveState();
+    renderQuestion();
+  };
+
+  const opts = document.getElementById("qOptions");
+  opts.innerHTML = "";
+  item.opts.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.className = "option";
+    b.type = "button";
+    b.textContent = opt;
+    b.onclick = () => answerQuestion(i, b);
+    opts.appendChild(b);
+  });
+
+  const tEl = document.getElementById("qTimer");
+  if (state.blitz) {
+    timeLeft = 25;
+    tEl.textContent = `⏱ ${timeLeft}s`;
+    timerId = setInterval(() => {
+      timeLeft -= 1;
+      tEl.textContent = `⏱ ${timeLeft}s`;
+      if (timeLeft <= 0) { clearInterval(timerId); answerQuestion(-1, null); }
+    }, 1000);
+  } else tEl.textContent = "";
+}
+
+function answerQuestion(choice, btn) {
+  if (locked) return;
+  locked = true;
+  clearInterval(timerId);
+  const item = queue[idx];
+  const isCorrect = choice === item.ans;
+  state.answered += 1;
+  if (isCorrect) {
+    state.correct += 1;
+    state.streak += 1;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+  } else state.streak = 0;
+
+  const ls = state.lawStats[item.law] || { a: 0, c: 0 };
+  ls.a += 1;
+  if (isCorrect) ls.c += 1;
+  state.lawStats[item.law] = ls;
+  saveState();
+  renderHub();
+
+  const optionBtns = [...document.querySelectorAll("#qOptions .option")];
+  optionBtns.forEach((b, i) => {
+    if (i === item.ans) b.classList.add("correct");
+    else if (b === btn) b.classList.add("wrong");
+  });
+
+  const fb = document.getElementById("qFeedback");
+  fb.classList.remove("hidden");
+  fb.innerHTML = `<strong>${isCorrect ? "Correct" : "Incorrect"}:</strong> ${item.exp}`;
+  document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+function switchView(name) {
+  ["hub", "quiz", "ref"].forEach(v => {
+    document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
+  });
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
+}
+
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => switchView(t.dataset.view)));
+document.getElementById("nextBtn").addEventListener("click", () => { idx += 1; renderQuestion(); });
+document.getElementById("blitzBtn").addEventListener("click", () => { state.blitz = !state.blitz; saveState(); });
+document.getElementById("themeBtn").addEventListener("click", () => {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  saveState();
+});
+document.getElementById("resetBtn").addEventListener("click", () => {
+  state = defaultState();
+  saveState();
+  renderHub();
+});
+
+renderStats();
+renderHub();
+</script>
+</body>
+</html>
