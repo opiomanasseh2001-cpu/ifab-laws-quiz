@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.opiomanasseh2001_cpu.twa",
+      "sha256_cert_fingerprints": [
+        "94:4B:A9:ED:05:2E:D4:C6:1E:A6:83:E1:95:69:7A:E4:BD:69:7A:BC:46:68:D5:02:D3:7A:0F:5B:D6:3A:EE:70"
+      ]
+    }
+  }
+]
