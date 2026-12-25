@@ -23,4 +23,12 @@ function quitQuiz(){if(confirm('Exit this session? Current results will be lost.
 function finish(timeUp){clearInterval(timer);let total=session.length,done=Object.keys(locked).length,pct=Math.round(score/total*100),grade=pct>=90?'Excellent performance':pct>=80?'Very good understanding':pct>=70?'Good — keep sharpening':pct>=60?'Fair — more practice needed':'More study required';let missed=session.filter(q=>!locked[q.id]||answers[q.id]!==q.ans);$('results').innerHTML=`<div class="eyebrow">EXAMINATION REPORT</div><h2>${timeUp?'Time is up':'Session completed'}</h2><div class="result">${pct}%</div><h2>${score} / ${total} correct</h2><p>${grade}</p><div class="grid"><span class="chip">Attempted ${done}/${total}</span><span class="chip">Correct ${score}</span><span class="chip">Wrong/unanswered ${total-score}</span><span class="chip">Best streak ${bestStreak}</span></div><div class="actions"><button class="primary" onclick="reviewMissed()">Review mistakes (${missed.length})</button><button onclick="startAll()">Retake full exam</button><button onclick="show('home')">Home</button></div><div id="reviewBox"></div>`;show('results');window.scrollTo(0,0)}
 function reviewMissed(){let m=session.filter(q=>!locked[q.id]||answers[q.id]!==q.ans);$('reviewBox').innerHTML=m.length?m.map((q,i)=>`<div class="reviewrow"><div class="eyebrow">LAW ${q.law} · ${q.lawTitle}</div><b>${i+1}. ${q.q}</b><p class="small">Your answer: ${locked[q.id]?q.opts[answers[q.id]]:'Not answered'}<br>Correct answer: <b>${q.opts[q.ans]}</b></p><p>${q.exp}</p></div>`).join(''):'<p>Excellent — no mistakes to review.</p>'}
 buildLaws();updateStats();
-</script></body></html>
+</script><script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
+</body>
+</body></html>
