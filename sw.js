@@ -1,11 +1,11 @@
-const CACHE_NAME = 'ifab-quiz-v1';
+const CACHE_NAME = 'ifab-quiz-v2';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './README.md',
-  './IMG-20261224-WA1182.jpg',
-  './IMG-20261224-WA7053.jpg'
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
