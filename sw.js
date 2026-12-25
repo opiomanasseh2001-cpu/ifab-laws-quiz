@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ifab-quiz-v3';
+const CACHE_NAME = 'ifab-quiz-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
