@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1120" />
-  <title>IFAB Quiz — Football Master</title>
+  <title>IFAB Quiz — Football Master (v2)</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -582,6 +582,7 @@
 
   <div class="toast" id="toast">Copied to clipboard!</div>
 
+  <script src="questions.js"></script>
   <script>
     // =========================================================================
     // 1. IFAB LAW NAMES (1–17)
@@ -619,6 +620,9 @@
       { id: "L16-1", law: 16, q: "When is the ball in play from a goal kick?", options: ["When it leaves the penalty area", "When it is kicked and clearly moves", "When the goalkeeper signals", "When it crosses the halfway line"], ans: 1, exp: "Under current IFAB Law 16, the ball is in play when it is kicked and clearly moves (it does not have to leave the penalty area)." },
       { id: "L17-1", law: 17, q: "From a corner kick, if the kicker hits the ball directly into their own goal, what is the restart?", options: ["Goal awarded", "Corner kick to opponents", "Retake corner", "Indirect free kick"], ans: 1, exp: "If the ball enters the kicker's own goal directly from a corner kick, a corner kick is awarded to the opponents." }
     ];
+    if (typeof EXTRA_QUESTIONS !== "undefined") {
+      QUESTIONS.push(...EXTRA_QUESTIONS);
+    }
 
     // =========================================================================
     // 3. CARD CALL MINI-GAME SCENARIOS
