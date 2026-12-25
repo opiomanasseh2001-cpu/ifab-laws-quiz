@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>IFAB Quiz — Football Master</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-dim: rgba(16, 185, 129, 0.16);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.18);
+      --yellow: #facc15;
+      --yellow-dim: rgba(250, 204, 21, 0.16);
+      --blue: #38bdf8;
+      --blue-dim: rgba(56, 189, 248, 0.15);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 36px;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .brand { display: flex; flex-direction: column; }
+    .brand h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.2px; }
+    .brand span { font-size: 0.72rem; color: var(--green); font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+    .top-badges { display: flex; align-items: center; gap: 8px; }
+    .pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill.streak { background: var(--yellow-dim); color: var(--yellow); }
+    .pill.offline { background: var(--red-dim); color: #fca5a5; display: none; }
+    .pill.offline.show { display: inline-flex; }
+    .icon-btn {
+      background: var(--surface-2);
+      border: none;
+      color: var(--text);
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      display: grid; place-items: center;
+    }
+
+    /* Rank Card */
+    .rank-card {
+      background: linear-gradient(135deg, #162447 0%, #0f172a 100%);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rank-row { display: flex; justify-content: space-between; align-items: center; }
+    .rank-title { font-size: 0.95rem; font-weight: 700; color: var(--blue); }
+    .rank-xp { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .bar-bg {
+      width: 100%; height: 8px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* Mode Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .mode-card {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius);
+      padding: 14px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+    .mode-card:active { transform: scale(0.97); }
+    .mode-card:hover { border-color: rgba(255,255,255,0.2); }
+    .mode-card.full { grid-column: span 2; flex-direction: row; align-items: center; justify-content: space-between; }
+    .mode-card.highlight { border-color: rgba(16, 185, 129, 0.35); background: linear-gradient(135deg, rgba(16,185,129,0.12), var(--surface)); }
+    .mode-card.danger { border-color: rgba(239, 68, 68, 0.35); background: linear-gradient(135deg, rgba(239,68,68,0.1), var(--surface)); }
+    .mode-card.gold { border-color: rgba(250, 204, 21, 0.35); background: linear-gradient(135deg, rgba(250,204,21,0.1), var(--surface)); }
+    .mode-emoji { font-size: 1.4rem; }
+    .mode-title { font-size: 0.95rem; font-weight: 700; }
+    .mode-desc { font-size: 0.75rem; color: var(--muted); line-height: 1.3; }
+    .badge-count {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--red-dim);
+      color: #fca5a5;
+    }
+
+    /* Screens */
+    .screen { display: none; flex-direction: column; gap: 14px; }
+    .screen.active { display: flex; }
+
+    /* Quiz HUD */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .hud-group { display: flex; align-items: center; gap: 10px; }
+    .combo-tag { color: var(--yellow); font-size: 0.8rem; }
+    .timer-tag { color: var(--blue); }
+    .lives-tag { color: var(--red); letter-spacing: 2px; }
+
+    /* Question Card */
+    .q-card {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .q-card.shake { animation: shake 0.38s ease; border-color: var(--red); }
+    .q-card.flash-green { border-color: var(--green); box-shadow: 0 0 0 2px var(--green-dim); }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .law-chip {
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--blue-dim);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .q-text { font-size: 1.05rem; line-height: 1.45; font-weight: 600; }
+
+    .options { display: flex; flex-direction: column; gap: 9px; }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.09);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.92rem;
+      line-height: 1.35;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--blue); }
+    .opt-btn.correct { background: var(--green-dim); border-color: var(--green); color: #a7f3d0; font-weight: 700; }
+    .opt-btn.wrong { background: var(--red-dim); border-color: var(--red); color: #fecaca; }
+    .opt-btn:disabled { cursor: default; }
+
+    /* Card Call Mini-Game */
+    .card-call-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .call-btn {
+      padding: 18px 8px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: #0b1120;
+    }
+    .call-btn.no-card { background: #334155; color: var(--text); }
+    .call-btn.yellow { background: #facc15; }
+    .call-btn.red { background: #ef4444; color: #fff; }
+    .call-btn.correct { outline: 3px solid var(--green); }
+    .call-btn.wrong { opacity: 0.45; }
+
+    .explain-box {
+      background: rgba(255,255,255,0.04);
+      border-left: 3px solid var(--blue);
+      padding: 11px 13px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+      display: none;
+    }
+    .explain-box.show { display: block; }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--green); color: #052e16; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); }
+    .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.16); color: var(--text); }
+
+    /* Law Mastery */
+    .law-list { display: flex; flex-direction: column; gap: 8px; }
+    .law-item {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .law-item-top { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 700; }
+    .law-item-sub { font-size: 0.72rem; color: var(--muted); }
+
+    /* Result Screen */
+    .result-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 24px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .score-big { font-size: 2.6rem; font-weight: 900; color: var(--green); }
+    .verdict-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin: 0 auto;
+    }
+    .verdict-badge.pass { background: var(--green-dim); color: #6ee7b7; border: 1px solid var(--green); }
+    .verdict-badge.yellow { background: var(--yellow-dim); color: #fde047; border: 1px solid var(--yellow); }
+    .verdict-badge.red { background: var(--red-dim); color: #fca5a5; border: 1px solid var(--red); }
+
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
+    .stat-box { background: var(--surface-2); padding: 10px 6px; border-radius: 12px; }
+    .stat-val { font-size: 1.05rem; font-weight: 800; }
+    .stat-lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
+
+    /* LIVE REFEREE & CARD POPUP OVERLAY (100% Offline SVG + CSS Animation) */
+    .ref-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 22, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 20px;
+      pointer-events: none;
+    }
+    .ref-overlay.show {
+      display: flex;
+      animation: fadeInOut 1.45s ease forwards;
+    }
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: scale(0.82); }
+      14% { opacity: 1; transform: scale(1.04); }
+      24% { opacity: 1; transform: scale(1); }
+      80% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.95); }
+    }
+    .ref-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+    .ref-svg {
+      width: 170px;
+      height: 170px;
+      filter: drop-shadow(0 16px 28px rgba(0,0,0,0.55));
+      animation: cardRaise 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes cardRaise {
+      0% { transform: translateY(45px) rotate(-14deg); }
+      65% { transform: translateY(-6px) rotate(4deg); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+    .ref-banner {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 8px 20px;
+      border-radius: 14px;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+    }
+    .ref-banner.red { background: #dc2626; box-shadow: 0 8px 24px rgba(220,38,38,0.45); }
+    .ref-banner.yellow { background: #eab308; color: #0f172a; box-shadow: 0 8px 24px rgba(234,179,8,0.45); }
+    .ref-banner.pass { background: #059669; box-shadow: 0 8px 24px rgba(5,150,105,0.45); }
+    .ref-sub { font-size: 0.92rem; color: #e2e8f0; font-weight: 600; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--green);
+      color: #052e16;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: none;
+      z-index: 300;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Header -->
+    <div class="topbar">
+      <div class="brand">
+        <h1>IFAB Quiz</h1>
+        <span>Football Master</span>
+      </div>
+      <div class="top-badges">
+        <span class="pill offline" id="offlinePill">Offline</span>
+        <span class="pill streak" id="streakPill">🔥 0</span>
+        <button class="icon-btn" id="soundToggle" title="Toggle referee sounds">🔊</button>
+      </div>
+    </div>
+
+    <!-- HOME SCREEN -->
+    <div class="screen active" id="homeScreen">
+      <div class="rank-card">
+        <div class="rank-row">
+          <div class="rank-title" id="rankName">Trainee Referee</div>
+          <div class="rank-xp" id="rankXp">0 XP</div>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="rankBar" style="width:0%"></div></div>
+        <div class="rank-xp" id="rankNext">150 XP to District Official</div>
+      </div>
+
+      <div class="section-label">Quiz Modes</div>
+      <div class="grid">
+        <button class="mode-card highlight full" onclick="startMode('daily')">
+          <div>
+            <div class="mode-title">📅 Daily 5 Warmup</div>
+            <div class="mode-desc">Fresh date-seeded 5-question challenge (100% offline)</div>
+          </div>
+          <div class="mode-emoji">▶️</div>
+        </button>
+
+        <button class="mode-card" onclick="startMode('quick')">
+          <div class="mode-emoji">⚡</div>
+          <div class="mode-title">Quick Drill</div>
+          <div class="mode-desc">Mixed 20-question referee sprint</div>
+        </button>
+
+        <button class="mode-card" onclick="startMode('exam')">
+          <div class="mode-emoji">📋</div>
+          <div class="mode-title">Full Exam</div>
+          <div class="mode-desc">Complete test across all 17 Laws</div>
+        </button>
+
+        <button class="mode-card" onclick="openLawsScreen()">
+          <div class="mode-emoji">📚</div>
+          <div class="mode-title">By Law (1–17)</div>
+          <div class="mode-desc">Track mastery per IFAB Law</div>
+        </button>
+
+        <button class="mode-card danger" onclick="startMode('var')">
+          <div class="mode-emoji">📺</div>
+          <div class="mode-title">VAR Review <span class="badge-count" id="mistakeCount">0</span></div>
+          <div class="mode-desc">Clear your saved mistake deck</div>
+        </button>
+      </div>
+
+      <div class="section-label">Arcade Mini-Games</div>
+      <div class="grid">
+        <button class="mode-card gold" onclick="startMode('survival')">
+          <div class="mode-emoji">🫀</div>
+          <div class="mode-title">Extra Time</div>
+          <div class="mode-desc">Sudden-death! 3 whistles (lives)</div>
+        </button>
+
+        <button class="mode-card gold" onclick="startMode('blitz')">
+          <div class="mode-emoji">⏱️</div>
+          <div class="mode-title">90s Blitz</div>
+          <div class="mode-desc">Rapid-fire stoppage time race</div>
+        </button>
+
+        <button class="mode-card full" onclick="startCardCallGame()">
+          <div>
+            <div class="mode-title">🟨🟥 Card Call Challenge</div>
+            <div class="mode-desc">Read the foul scenario — call No Card, Yellow, or Red!</div>
+          </div>
+          <div class="mode-emoji">🏁</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- LAW MASTERY SCREEN -->
+    <div class="screen" id="lawsScreen">
+      <div class="hud">
+        <span>📚 Law Mastery (1–17)</span>
+        <button class="btn-secondary" style="padding:6px 12px;border-radius:8px;border:none;font-weight:700;cursor:pointer;" onclick="showScreen('homeScreen')">Back</button>
+      </div>
+      <div class="law-list" id="lawList"></div>
+    </div>
+
+    <!-- QUIZ / GAME SCREEN -->
+    <div class="screen" id="quizScreen">
+      <div class="hud">
+        <div class="hud-group">
+          <span id="hudMode">Quick Drill</span>
+          <span id="hudProgress">1/10</span>
+        </div>
+        <div class="hud-group">
+          <span class="combo-tag" id="hudCombo"></span>
+          <span class="lives-tag" id="hudLives"></span>
+          <span class="timer-tag" id="hudTimer"></span>
+        </div>
+      </div>
+
+      <div class="q-card" id="qCard">
+        <span class="law-chip" id="qLaw">Law 11</span>
+        <div class="q-text" id="qText">Question loads here...</div>
+        <div class="options" id="optionsBox"></div>
+        <div class="explain-box" id="explainBox"></div>
+      </div>
+
+      <button class="btn btn-primary" id="nextBtn" style="display:none;" onclick="nextQuestion()">Next Question →</button>
+      <button class="btn btn-outline" onclick="quitToHome()">Exit to Menu</button>
+    </div>
+
+    <!-- CARD CALL MINI-GAME SCREEN -->
+    <div class="screen" id="cardCallScreen">
+      <div class="hud">
+        <div class="hud-group">
+          <span>🟨🟥 Card Call</span>
+          <span id="ccProgress">1/8</span>
+        </div>
+        <span class="combo-tag" id="ccScore">Score: 0</span>
+      </div>
+      <div class="q-card" id="ccCard">
+        <span class="law-chip" id="ccLaw">Law 12 — Disciplinary</span>
+        <div class="q-text" id="ccText">Scenario...</div>
+        <div class="card-call-grid" id="ccButtons">
+          <button class="call-btn no-card" onclick="answerCardCall('none', this)">✋<span>No Card</span></button>
+          <button class="call-btn yellow" onclick="answerCardCall('yellow', this)">🟨<span>Yellow</span></button>
+          <button class="call-btn red" onclick="answerCardCall('red', this)">🟥<span>Red</span></button>
+        </div>
+        <div class="explain-box" id="ccExplain"></div>
+      </div>
+      <button class="btn btn-primary" id="ccNextBtn" style="display:none;" onclick="nextCardCall()">Next Scenario →</button>
+      <button class="btn btn-outline" onclick="quitToHome()">Exit to Menu</button>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div class="screen" id="resultScreen">
+      <div class="result-card">
+        <div class="section-label" id="resModeLabel">Session Complete</div>
+        <div class="score-big" id="resScore">0/0</div>
+        <div id="resVerdict" class="verdict-badge pass">👏 Match Passed</div>
+        <div id="resRankNote" style="font-size:0.9rem;color:var(--blue);font-weight:700;"></div>
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="stat-val" id="resXp">+0</div>
+            <div class="stat-lbl">XP Earned</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="resStreak">0d</div>
+            <div class="stat-lbl">Streak</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="resBestCombo">0x</div>
+            <div class="stat-lbl">Best Combo</div>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="shareResult()">📤 Share Match Report Card</button>
+        <button class="btn btn-secondary" onclick="showScreen('homeScreen')">Back to Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE REFEREE CARD OVERLAY -->
+  <div class="ref-overlay" id="refOverlay">
+    <div class="ref-stage">
+      <div id="refGraphic"></div>
+      <div class="ref-banner red" id="refBanner">RED CARD!</div>
+      <div class="ref-sub" id="refSub">Oops! Wrong call.</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied to clipboard!</div>
+
+  <script>
+    // =========================================================================
+    // 1. IFAB LAW NAMES (1–17)
+    // =========================================================================
+    const LAW_NAMES = {
+      1: "The Field of Play", 2: "The Ball", 3: "The Players",
+      4: "The Players' Equipment", 5: "The Referee", 6: "The Other Match Officials",
+      7: "The Duration of the Match", 8: "The Start and Restart of Play",
+      9: "The Ball in and out of Play", 10: "Determining the Outcome of a Match",
+      11: "Offside", 12: "Fouls and Misconduct", 13: "Free Kicks",
+      14: "The Penalty Kick", 15: "The Throw-in", 16: "The Goal Kick",
+      17: "The Corner Kick"
+    };
+
+    // =========================================================================
+    // 2. QUESTION BANK (Add your 170–500 questions right inside this array!)
+    // =========================================================================
+    const QUESTIONS = [
+      { id: "L1-1", law: 1, q: "What is the maximum width of a touchline / goal line marking?", options: ["5 cm (2 in)", "8 cm (3 in)", "12 cm (5 in)", "15 cm (6 in)"], ans: 2, exp: "Under Law 1, all lines must be of the same width, which must not be more than 12 cm (5 in)." },
+      { id: "L2-1", law: 2, q: "What happens if the ball bursts during open play (not from a kick-off/penalty)?", options: ["Play continues until out of play", "Stop play and restart with a dropped ball", "Award an indirect free kick", "Award a corner kick"], ans: 1, exp: "Play is stopped and restarted by dropping the replacement ball where the original ball became defective." },
+      { id: "L3-1", law: 3, q: "What is the minimum number of players a team may have to start a match?", options: ["6", "7", "8", "9"], ans: 1, exp: "A match may not start or continue if either team has fewer than seven players." },
+      { id: "L4-1", law: 4, q: "What if a player accidentally loses their footwear and immediately plays the ball and scores?", options: ["No goal, indirect free kick", "Caution the player", "The goal is awarded", "Retake from a dropped ball"], ans: 2, exp: "A player who loses footwear accidentally may play the ball until the next stoppage; a goal scored is valid." },
+      { id: "L5-1", law: 5, q: "Can the referee change a decision after realizing it is incorrect if play has restarted?", options: ["Yes, anytime before full-time", "No, once play has restarted or ended", "Only with assistant referee approval", "Yes, within 30 seconds"], ans: 1, exp: "The referee may not change a restart decision after play has restarted, except in specific VAR or halftime-check cases." },
+      { id: "L6-1", law: 6, q: "Which official is responsible for checking substitutes' equipment before they enter the field?", options: ["Only the referee", "Fourth official", "Team captain", "Match commissioner"], ans: 1, exp: "Under Law 6, the fourth official assists with substitution procedures including checking a player's/substitute's equipment." },
+      { id: "L7-1", law: 7, q: "What is the maximum duration of the half-time interval under Law 7?", options: ["10 minutes", "15 minutes", "20 minutes", "12 minutes"], ans: 1, exp: "Players are entitled to an interval at half-time, not exceeding 15 minutes." },
+      { id: "L8-1", law: 8, q: "Can a goal be scored directly against the opponents from a kick-off?", options: ["Yes", "No, indirect free kick", "Only in the second half", "Only if touched by two players"], ans: 0, exp: "Under Law 8, a goal may be scored directly against the opponents from the kick-off." },
+      { id: "L9-1", law: 9, q: "When is the ball out of play on the touchline?", options: ["When it touches the line", "When half the ball crosses the line", "When it wholly passes over the line", "When the assistant raises the flag"], ans: 2, exp: "The ball is out of play only when it has wholly passed over the goal line or touchline on the ground or in the air." },
+      { id: "L10-1", law: 10, q: "In kicks from the penalty mark, if a goalkeeper is injured and unable to continue, may they be replaced?", options: ["No, play with an outfield player", "Yes, by a named substitute if subs remain", "Yes, even if all subs were used", "Match is abandoned"], ans: 1, exp: "A goalkeeper unable to continue during kicks may be replaced by a player excluded to equalize numbers or a named substitute (if team has not used max subs)." },
+      { id: "L11-1", law: 11, q: "Is a player in an offside position if they receive the ball directly from a throw-in?", options: ["Yes", "No, there is no offside from a throw-in", "Only inside the penalty area", "Only if the goalkeeper touches it"], ans: 1, exp: "There is no offside offence if a player receives the ball directly from a goal kick, throw-in, or corner kick." },
+      { id: "L11-2", law: 11, q: "When judging offside, which body part is NOT used to determine an offside position?", options: ["Head", "Knee", "Hand/Arm", "Shoulder (bottom of armpit)"], ans: 2, exp: "The hands and arms of all players, including the goalkeepers, are not considered for offside." },
+      { id: "L12-1", law: 12, q: "A player deliberately handles the ball to stop a promising attack. What is the correct restart and card?", options: ["Direct free kick + Yellow card", "Direct free kick + Red card", "Indirect free kick + Yellow card", "Direct free kick + No card"], ans: 0, exp: "Stopping a promising attack with deliberate handball is a caution (yellow card) and direct free kick." },
+      { id: "L13-1", law: 13, q: "How far must opponents be from the ball at a free kick?", options: ["7.32 m (8 yds)", "9.15 m (10 yds)", "11 m (12 yds)", "5.5 m (6 yds)"], ans: 1, exp: "Opponents must remain at least 9.15 m (10 yards) from the ball until it is in play." },
+      { id: "L14-1", law: 14, q: "At a penalty kick, the ball is kicked and rebounds off the crossbar directly to the taker. Can the taker play it?", options: ["Yes, immediately", "No — indirect free kick to opponents", "Retake the penalty", "Dropped ball"], ans: 1, exp: "The kicker must not play the ball again until it has touched another player. Playing it off the post/crossbar awards an IFK." },
+      { id: "L15-1", law: 15, q: "Can a goal be scored directly from a throw-in?", options: ["Yes", "No — goal kick if into opponent goal, corner if into own goal", "Only if it bounces first", "Always a retake"], ans: 1, exp: "A goal cannot be scored directly from a throw-in: opponent's goal = goal kick; own goal = corner kick." },
+      { id: "L16-1", law: 16, q: "When is the ball in play from a goal kick?", options: ["When it leaves the penalty area", "When it is kicked and clearly moves", "When the goalkeeper signals", "When it crosses the halfway line"], ans: 1, exp: "Under current IFAB Law 16, the ball is in play when it is kicked and clearly moves (it does not have to leave the penalty area)." },
+      { id: "L17-1", law: 17, q: "From a corner kick, if the kicker hits the ball directly into their own goal, what is the restart?", options: ["Goal awarded", "Corner kick to opponents", "Retake corner", "Indirect free kick"], ans: 1, exp: "If the ball enters the kicker's own goal directly from a corner kick, a corner kick is awarded to the opponents." }
+    ];
+
+    // =========================================================================
+    // 3. CARD CALL MINI-GAME SCENARIOS
+    // =========================================================================
+    const CARD_SCENARIOS = [
+      { law: "Law 12 — Tackling", text: "A defender makes a late, reckless sliding tackle hitting the opponent's ankle with moderate force.", ans: "yellow", exp: "A reckless tackle shows disregard for the danger/consequences to an opponent and is a caution (Yellow Card)." },
+      { law: "Law 12 — Violent Conduct", text: "Off the ball, a striker deliberately strikes an opponent in the face with an elbow.", ans: "red", exp: "Using excessive force or brutality when not challenging for the ball is violent conduct (Red Card)." },
+      { law: "Law 12 — Careless Foul", text: "A midfielder trips an opponent in midfield while genuinely trying to play the ball, with no promising attack.", ans: "none", exp: "A careless foul without stopping a promising attack requires a direct free kick only — no card." },
+      { law: "Law 12 — DOGSO", text: "Outside the penalty area, the last defender deliberately handles a shot headed cleanly into an empty net.", ans: "red", exp: "Denying an obvious goal-scoring opportunity (DOGSO) by handball is a sending-off offence (Red Card)." },
+      { law: "Law 12 — Celebration", text: "A player removes their shirt to celebrate scoring a stoppage-time winner.", ans: "yellow", exp: "Removing the shirt during a goal celebration is a mandatory caution (Yellow Card)." },
+      { law: "Law 12 — Serious Foul Play", text: "A player lunges in with studs up at knee height at high speed, endangering the opponent's safety.", ans: "red", exp: "A tackle that endangers the safety of an opponent with excessive force is serious foul play (Red Card)." },
+      { law: "Law 12 — Delaying Restart", text: "After a free kick is awarded, an attacker kicks the ball 20 meters away so the defender cannot take it quickly.", ans: "yellow", exp: "Delaying the restart of play is a cautionable offence (Yellow Card)." },
+      { law: "Law 12 — Normal Aerial Duel", text: "Two players jump fairly for a header; their shoulders briefly brush as the attacker wins the ball cleanly.", ans: "none", exp: "Fair shoulder-to-shoulder or normal aerial contact is not a foul — play on!" }
+    ];
+
+    // =========================================================================
+    // 4. OFFLINE REFEREE ILLUSTRATIONS (Inline SVG — Crisp at Any Zoom!)
+    // =========================================================================
+    function getRefereeCardSVG(type) {
+      const cardColor = type === 'red' ? '#ef4444' : type === 'yellow' ? '#facc15' : '#10b981';
+      const cardDark = type === 'red' ? '#b91c1c' : type === 'yellow' ? '#ca8a04' : '#047857';
+      const symbol = type === 'pass'
+        ? `<path d="M114 48 L123 57 L140 39" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`
+        : '';
+      return `
+        <svg class="ref-svg" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="90" cy="95" r="72" fill="${cardColor}" opacity="0.16"/>
+          <path d="M48 168 L52 118 Q52 102 74 98 L106 98 Q128 102 128 118 L132 168 Z" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+          <path d="M72 100 L72 168 M86 98 L86 168 M100 98 L100 168 M112 102 L112 168" stroke="#334155" stroke-width="3"/>
+          <path d="M76 98 L90 116 L104 98" fill="#0f172a"/>
+          <line x1="90" y1="116" x2="90" y2="129" stroke="#e2e8f0" stroke-width="2"/>
+          <ellipse cx="90" cy="133" rx="6" ry="4" fill="#cbd5e1"/>
+          <circle cx="90" cy="70" r="24" fill="#e2b48a"/>
+          <path d="M66 67 Q66 43 90 43 Q114 43 114 67 Q105 56 90 56 Q75 56 66 67 Z" fill="#1e1b18"/>
+          <circle cx="82" cy="70" r="2.6" fill="#0f172a"/>
+          <circle cx="98" cy="70" r="2.6" fill="#0f172a"/>
+          ${type === 'red'
+            ? `<path d="M82 83 Q90 77 98 83" fill="none" stroke="#7f1d1d" stroke-width="2.5" stroke-linecap="round"/>`
+            : type === 'yellow'
+            ? `<line x1="83" y1="81" x2="97" y2="81" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>`
+            : `<path d="M81 79 Q90 88 99 79" fill="none" stroke="#065f46" stroke-width="2.8" stroke-linecap="round"/>`
+          }
+          <path d="M120 108 L131 66 L142 70 L132 114 Z" fill="#1e293b"/>
+          <circle cx="131" cy="64" r="8" fill="#e2b48a"/>
+          <rect x="108" y="18" width="42" height="58" rx="6" fill="${cardColor}" stroke="${cardDark}" stroke-width="3" transform="rotate(-10 129 47)"/>
+          <rect x="114" y="24" width="8" height="46" rx="3" fill="#ffffff" opacity="0.22" transform="rotate(-10 129 47)"/>
+          ${symbol}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 5. OFFLINE SOUND ENGINE (Web Audio API: Whistle, Applause, Oops!)
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      const d = loadData();
+      if (!d.sound) return;
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+
+        if (type === 'whistle') {
+          const osc = ctx.createOscillator();
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(2650, now);
+          lfo.frequency.setValueAtTime(34, now);
+          lfoGain.gain.setValueAtTime(140, now);
+          lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.12, now + 0.03);
+          gain.gain.setValueAtTime(0.12, now + 0.25);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); lfo.start(now);
+          osc.stop(now + 0.44); lfo.stop(now + 0.44);
+        } else if (type === 'applause') {
+          const duration = 0.95;
+          const bufferSize = Math.floor(ctx.sampleRate * duration);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            const env = Math.sin(Math.PI * (i / bufferSize));
+            data[i] = (Math.random() * 2 - 1) * env * 0.6;
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1350, now);
+          filter.Q.setValueAtTime(0.9, now);
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+          noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+          noise.start(now);
+          const chime = ctx.createOscillator();
+          const cGain = ctx.createGain();
+          chime.type = 'triangle';
+          chime.frequency.setValueAtTime(523.25, now);
+          chime.frequency.setValueAtTime(659.25, now + 0.08);
+          chime.frequency.setValueAtTime(783.99, now + 0.16);
+          cGain.gain.setValueAtTime(0.11, now);
+          cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+          chime.connect(cGain); cGain.connect(ctx.destination);
+          chime.start(now); chime.stop(now + 0.42);
+        } else if (type === 'oops') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.18);
+          osc.frequency.exponentialRampToValueAtTime(125, now + 0.45);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(900, now);
+          osc.connect(lp); lp.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.5);
+        } else if (type === 'yellow') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1180, now);
+          osc.frequency.exponentialRampToValueAtTime(920, now + 0.2);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.26);
+        }
+      } catch (e) {}
+    }
+
+    let overlayTimer = null;
+    function showRefCard(type, title, subtitle) {
+      const ov = document.getElementById('refOverlay');
+      document.getElementById('refGraphic').innerHTML = getRefereeCardSVG(type);
+      const banner = document.getElementById('refBanner');
+      banner.className = 'ref-banner ' + type;
+      banner.textContent = title;
+      document.getElementById('refSub').textContent = subtitle;
+      ov.classList.remove('show');
+      void ov.offsetWidth;
+      ov.classList.add('show');
+      clearTimeout(overlayTimer);
+      overlayTimer = setTimeout(() => ov.classList.remove('show'), 1450);
+    }
+
+    // =========================================================================
+    // 6. OFFLINE RPG STATE ENGINE (localStorage)
+    // =========================================================================
+    const STORE_KEY = 'ifab_quiz_rpg_v2';
+    const RANKS = [
+      { min: 0, name: 'Trainee Referee' },
+      { min: 150, name: 'District Official' },
+      { min: 400, name: 'National League' },
+      { min: 800, name: 'Continental Badge' },
+      { min: 1500, name: 'World Cup Final Official' }
+    ];
+
+    function loadData() {
+      return JSON.parse(localStorage.getItem(STORE_KEY)) || {
+        xp: 0, streak: 0, bestStreak: 0, lastPlayed: null,
+        mistakes: [], lawStats: {}, sound: true
+      };
+    }
+    function saveData(d) { localStorage.setItem(STORE_KEY, JSON.stringify(d)); }
+
+    function getRankInfo(xp) {
+      let cur = RANKS[0], next = RANKS[1];
+      for (let i = 0; i < RANKS.length; i++) {
+        if (xp >= RANKS[i].min) { cur = RANKS[i]; next = RANKS[i + 1] || null; }
+      }
+      return { cur, next };
+    }
+
+    function updateStreak(d) {
+      const today = new Date().toISOString().slice(0, 10);
+      if (d.lastPlayed !== today) {
+        const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        d.streak = (d.lastPlayed === yest) ? d.streak + 1 : 1;
+        d.bestStreak = Math.max(d.bestStreak, d.streak);
+        d.lastPlayed = today;
+      }
+    }
+
+    function refreshHomeUI() {
+      const d = loadData();
+      const { cur, next } = getRankInfo(d.xp);
+      document.getElementById('rankName').textContent = cur.name;
+      document.getElementById('rankXp').textContent = `${d.xp} XP`;
+      document.getElementById('streakPill').textContent = `🔥 ${d.streak}`;
+      document.getElementById('mistakeCount').textContent = d.mistakes.length;
+      document.getElementById('soundToggle').textContent = d.sound ? '🔊' : '🔇';
+      if (next) {
+        const pct = Math.min(100, Math.round(((d.xp - cur.min) / (next.min - cur.min)) * 100));
+        document.getElementById('rankBar').style.width = pct + '%';
+        document.getElementById('rankNext').textContent = `${next.min - d.xp} XP to ${next.name}`;
+      } else {
+        document.getElementById('rankBar').style.width = '100%';
+        document.getElementById('rankNext').textContent = 'Max Referee Rank Achieved!';
+      }
+    }
+
+    document.getElementById('soundToggle').onclick = () => {
+      const d = loadData();
+      d.sound = !d.sound;
+      saveData(d);
+      refreshHomeUI();
+    };
+
+    function updateOnlineStatus() {
+      document.getElementById('offlinePill').classList.toggle('show', !navigator.onLine);
+    }
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    updateOnlineStatus();
+
+    // =========================================================================
+    // 7. NAVIGATION & HELPERS
+    // =========================================================================
+    let timerInterval = null;
+    function showScreen(id) {
+      clearInterval(timerInterval);
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (id === 'homeScreen') refreshHomeUI();
+    }
+    function quitToHome() { showScreen('homeScreen'); }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function openLawsScreen() {
+      const d = loadData();
+      const list = document.getElementById('lawList');
+      list.innerHTML = '';
+      for (let law = 1; law <= 17; law++) {
+        const stat = d.lawStats[law] || { right: 0, total: 0 };
+        const pct = stat.total ? Math.round((stat.right / stat.total) * 100) : 0;
+        const item = document.createElement('div');
+        item.className = 'law-item';
+        item.onclick = () => startMode('law', law);
+        item.innerHTML = `
+          <div class="law-item-top">
+            <span>Law ${law}: ${LAW_NAMES[law]}</span>
+            <span style="color:${pct >= 80 ? 'var(--green)' : 'var(--blue)'}">${pct}%</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <div class="law-item-sub">${stat.right}/${stat.total} answered correctly</div>
+        `;
+        list.appendChild(item);
+      }
+      showScreen('lawsScreen');
+    }
+
+    // =========================================================================
+    // 8. QUIZ ENGINE
+    // =========================================================================
+    let state = {};
+
+    function startMode(mode, lawNum = null) {
+      const d = loadData();
+      let pool = [], label = '', lives = null, timeLeft = null;
+
+      if (mode === 'daily') {
+        const seed = new Date().toISOString().slice(0, 10).split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+        pool = [...QUESTIONS].sort((a, b) => ((a.id.charCodeAt(1) * seed) % 97) - ((b.id.charCodeAt(1) * seed) % 97)).slice(0, 5);
+        label = '📅 Daily 5';
+      } else if (mode === 'quick') {
+        pool = shuffle(QUESTIONS).slice(0, 20);
+        label = '⚡ Quick Drill';
+      } else if (mode === 'exam') {
+        pool = shuffle(QUESTIONS);
+        label = '📋 Full Exam';
+      } else if (mode === 'law') {
+        pool = QUESTIONS.filter(q => q.law === lawNum);
+        label = `Law ${lawNum}`;
+      } else if (mode === 'var') {
+        pool = QUESTIONS.filter(q => d.mistakes.includes(q.id));
+        if (!pool.length) {
+          showToast('Your VAR Mistake Deck is empty! Great job.');
+          return;
+        }
+        label = '📺 VAR Review';
+      } else if (mode === 'survival') {
+        pool = shuffle(QUESTIONS);
+        lives = 3;
+        label = '🫀 Extra Time';
+      } else if (mode === 'blitz') {
+        pool = shuffle(QUESTIONS);
+        timeLeft = 90;
+        label = '⏱️ 90s Blitz';
+      }
+
+      state = {
+        mode, label, pool, idx: 0, score: 0, xpEarned: 0,
+        combo: 0, bestCombo: 0, lives, timeLeft
+      };
+
+      playSound('whistle');
+      showScreen('quizScreen');
+      document.getElementById('hudMode').textContent = label;
+      renderQuestion();
+
+      if (timeLeft !== null) {
+        updateTimerHUD();
+        timerInterval = setInterval(() => {
+          state.timeLeft--;
+          updateTimerHUD();
+          if (state.timeLeft <= 0) finishSession();
+        }, 1000);
+      } else {
+        document.getElementById('hudTimer').textContent = '';
+      }
+    }
+
+    function updateTimerHUD() {
+      document.getElementById('hudTimer').textContent = `⏱ ${state.timeLeft}s`;
+    }
+
+    function renderQuestion() {
+      const q = state.pool[state.idx];
+      if (!q) { finishSession(); return; }
+
+      document.getElementById('hudProgress').textContent = `${state.idx + 1}/${state.pool.length}`;
+      document.getElementById('hudCombo').textContent = state.combo >= 3 ? `🔥 ${state.combo}x` : '';
+      document.getElementById('hudLives').textContent = state.lives !== null ? '●'.repeat(state.lives) : '';
+
+      const card = document.getElementById('qCard');
+      card.classList.remove('shake', 'flash-green');
+      document.getElementById('qLaw').textContent = `Law ${q.law} — ${LAW_NAMES[q.law]}`;
+      document.getElementById('qText').textContent = q.q;
+
+      const box = document.getElementById('optionsBox');
+      box.innerHTML = '';
+      q.options.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn';
+        b.textContent = opt;
+        b.onclick = () => selectOption(i, b);
+        box.appendChild(b);
+      });
+
+      document.getElementById('explainBox').classList.remove('show');
+      document.getElementById('nextBtn').style.display = 'none';
+    }
+
+    function selectOption(chosenIdx, btn) {
+      const q = state.pool[state.idx];
+      const buttons = document.querySelectorAll('#optionsBox .opt-btn');
+      buttons.forEach(b => b.disabled = true);
+
+      const d = loadData();
+      updateStreak(d);
+      if (!d.lawStats[q.law]) d.lawStats[q.law] = { right: 0, total: 0 };
+      d.lawStats[q.law].total += 1;
+
+      const card = document.getElementById('qCard');
+      if (chosenIdx === q.ans) {
+        btn.classList.add('correct');
+        card.classList.add('flash-green');
+        state.score++;
+        state.combo++;
+        state.bestCombo = Math.max(state.bestCombo, state.combo);
+        const mult = state.combo >= 10 ? 3 : state.combo >= 5 ? 2 : state.combo >= 3 ? 1.5 : 1;
+        const gained = Math.round(10 * mult);
+        state.xpEarned += gained;
+        d.xp += gained;
+        d.lawStats[q.law].right += 1;
+        d.mistakes = d.mistakes.filter(id => id !== q.id);
+        playSound('applause');
+        showRefCard('pass', 'GOOD CALL!', state.combo >= 3 ? `On Fire! ${state.combo} in a row (+${gained} XP)` : `Spot on! (+${gained} XP)`);
+        if (navigator.vibrate) navigator.vibrate(35);
+      } else {
+        btn.classList.add('wrong');
+        buttons[q.ans].classList.add('correct');
+        card.classList.add('shake');
+        state.combo = 0;
+        if (!d.mistakes.includes(q.id)) d.mistakes.push(q.id);
+        if (state.lives !== null) state.lives--;
+        playSound('oops');
+        showRefCard('red', 'RED CARD!', 'Oops! Wrong call — check the Law.');
+        if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+      }
+
+      saveData(d);
+      document.getElementById('hudCombo').textContent = state.combo >= 3 ? `🔥 ${state.combo}x` : '';
+      document.getElementById('hudLives').textContent = state.lives !== null ? '●'.repeat(Math.max(0, state.lives)) : '';
+
+      const exp = document.getElementById('explainBox');
+      exp.textContent = q.exp;
+      exp.classList.add('show');
+
+      const nextBtn = document.getElementById('nextBtn');
+      if (state.lives === 0) {
+        nextBtn.textContent = 'Full Time — See Results';
+      } else if (state.idx + 1 >= state.pool.length) {
+        nextBtn.textContent = 'See Final Score →';
+      } else {
+        nextBtn.textContent = 'Next Question →';
+      }
+      nextBtn.style.display = 'block';
+    }
+
+    function nextQuestion() {
+      if (state.lives === 0 || state.idx + 1 >= state.pool.length) {
+        finishSession();
+      } else {
+        state.idx++;
+        renderQuestion();
+      }
+    }
+
+    function finishSession() {
+      clearInterval(timerInterval);
+      const d = loadData();
+      const { cur } = getRankInfo(d.xp);
+      const total = state.pool.length || 1;
+      const pct = Math.round((state.score / total) * 100);
+
+      document.getElementById('resModeLabel').textContent = `${state.label} Complete`;
+      document.getElementById('resScore').textContent = `${state.score}/${state.pool.length}`;
+      document.getElementById('resRankNote').textContent = `Rank: ${cur.name} (${d.xp} XP)`;
+      document.getElementById('resXp').textContent = `+${state.xpEarned}`;
+      document.getElementById('resStreak').textContent = `${d.streak}d`;
+      document.getElementById('resBestCombo').textContent = `${state.bestCombo}x`;
+
+      const v = document.getElementById('resVerdict');
+      if (pct >= 75) {
+        v.className = 'verdict-badge pass';
+        v.textContent = `👏 Match Passed (${pct}%) — Top Official!`;
+        playSound('applause');
+        showRefCard('pass', 'PASSED!', `${pct}% — Crowd goes wild!`);
+      } else if (pct >= 50) {
+        v.className = 'verdict-badge yellow';
+        v.textContent = `🟨 Yellow Card (${pct}%) — Nearly There!`;
+        playSound('yellow');
+        showRefCard('yellow', 'YELLOW CARD!', `${pct}% — So close! Keep drilling.`);
+      } else {
+        v.className = 'verdict-badge red';
+        v.textContent = `🟥 Red Card (${pct}%) — Review & Retry`;
+        playSound('oops');
+        showRefCard('red', 'RED CARD!', `${pct}% — Oops! Hit VAR Review.`);
+      }
+
+      showScreen('resultScreen');
+    }
+
+    // =========================================================================
+    // 9. CARD CALL MINI-GAME
+    // =========================================================================
+    let ccState = {};
+    function startCardCallGame() {
+      ccState = { pool: shuffle(CARD_SCENARIOS), idx: 0, score: 0, xpEarned: 0, combo: 0, bestCombo: 0 };
+      playSound('whistle');
+      showScreen('cardCallScreen');
+      renderCardCall();
+    }
+
+    function renderCardCall() {
+      const s = ccState.pool[ccState.idx];
+      document.getElementById('ccProgress').textContent = `${ccState.idx + 1}/${ccState.pool.length}`;
+      document.getElementById('ccScore').textContent = `Score: ${ccState.score}`;
+      document.getElementById('ccLaw').textContent = s.law;
+      document.getElementById('ccText').textContent = s.text;
+      document.getElementById('ccCard').classList.remove('shake', 'flash-green');
+      document.getElementById('ccExplain').classList.remove('show');
+      document.getElementById('ccNextBtn').style.display = 'none';
+      document.querySelectorAll('#ccButtons .call-btn').forEach(b => {
+        b.disabled = false;
+        b.classList.remove('correct', 'wrong');
+      });
+    }
+
+    function answerCardCall(pick, btn) {
+      const s = ccState.pool[ccState.idx];
+      document.querySelectorAll('#ccButtons .call-btn').forEach(b => b.disabled = true);
+      const d = loadData();
+      updateStreak(d);
+
+      if (pick === s.ans) {
+        btn.classList.add('correct');
+        document.getElementById('ccCard').classList.add('flash-green');
+        ccState.score++;
+        ccState.combo++;
+        ccState.bestCombo = Math.max(ccState.bestCombo, ccState.combo);
+        ccState.xpEarned += 15;
+        d.xp += 15;
+        playSound('applause');
+        showRefCard('pass', 'CORRECT CALL!', '+15 XP');
+      } else {
+        btn.classList.add('wrong');
+        document.getElementById('ccCard').classList.add('shake');
+        ccState.combo = 0;
+        const isYellowClose = (pick === 'yellow' && s.ans === 'red') || (pick === 'red' && s.ans === 'yellow');
+        if (isYellowClose) {
+          playSound('yellow');
+          showRefCard('yellow', 'YELLOW CARD!', 'Nearly got it — wrong severity!');
+        } else {
+          playSound('oops');
+          showRefCard('red', 'RED CARD!', 'Oops! Missed the card call.');
+        }
+      }
+      saveData(d);
+      document.getElementById('ccScore').textContent = `Score: ${ccState.score}`;
+      const exp = document.getElementById('ccExplain');
+      exp.textContent = s.exp;
+      exp.classList.add('show');
+      document.getElementById('ccNextBtn').style.display = 'block';
+    }
+
+    function nextCardCall() {
+      if (ccState.idx + 1 >= ccState.pool.length) {
+        state = {
+          label: '🟨🟥 Card Call', score: ccState.score, pool: ccState.pool,
+          xpEarned: ccState.xpEarned, bestCombo: ccState.bestCombo
+        };
+        finishSession();
+      } else {
+        ccState.idx++;
+        renderCardCall();
+      }
+    }
+
+    // =========================================================================
+    // 10. SHARE & SERVICE WORKER
+    // =========================================================================
+    function shareResult() {
+      const d = loadData();
+      const { cur } = getRankInfo(d.xp);
+      const text = `IFAB Quiz — ${state.label}
+Score: ${state.score}/${state.pool.length} | Rank: ${cur.name}
+Streak: ${d.streak} days | XP: ${d.xp}
+Play free: https://opiomanasseh2001-cpu.github.io/ifab-laws-quiz/`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => showToast('Match Report copied! Paste to WhatsApp or Facebook.'));
+      } else {
+        showToast(text);
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+
+    refreshHomeUI();
+  </script>
+</body>
+</html>
